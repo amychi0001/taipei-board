@@ -1,5 +1,7 @@
 name: Taipei board
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: '17 * * * *'
@@ -8,7 +10,11 @@ permissions:
 concurrency: taipei-pages
 jobs:
   build:
-    if: vars.BOARD_ENABLED == 'yes' && github.ref == 'refs/heads/main'
+    # Only this deployment is enabled by default. BOARD_ENABLED=no pauses it.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (vars.BOARD_ENABLED == 'yes' ||
+       (github.repository == 'amychi0001/taipei-board' && vars.BOARD_ENABLED == ''))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
