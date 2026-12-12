@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台北日曆｜電子紙預覽</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e6e5df;color:#292d2a;font:15px/1.6 system-ui,sans-serif}main{width:min(94%,600px,64vh);margin:2vh auto}header,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 0}strong{font-size:19px;letter-spacing:2px}img{display:block;width:100%;height:auto;box-shadow:0 8px 25px #24221b1c}a{color:inherit;text-underline-offset:4px}footer{font-size:13px}button{background:#252a27;color:white;border:0;border-radius:5px;padding:8px 14px;cursor:pointer}main.zoom{width:600px}@media(max-width:640px){main{width:94%}}
+</style>
+<main><header><strong>台北日曆</strong><span>@@MODE@@ ・ 600 × 800</span><button onclick="this.textContent=this.closest('main').classList.toggle('zoom')?'符合螢幕':'原始尺寸'">原始尺寸</button></header>
+<img src="dashboard.png" width="600" height="800" alt="台北日期、天氣、當月月曆與每日雙語佳句">
+<footer><a href="dashboard.png" download>下載灰階 PNG</a><a href="https://open-meteo.com/">Weather by Open-Meteo</a><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer></main></html>

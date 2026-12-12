@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台北日曆｜純圖試讀</title>
+<style>
+html,body { height:100%; margin:0; background:white }
+body { display:table; width:100% }
+div { display:table-cell; vertical-align:middle; text-align:center }
+img { display:block; width:100%; max-width:600px; margin:0 auto; height:auto }
+</style>
+</head>
+<body>
+<div><img id="board" src="dashboard.png" alt="台北日曆，請以圖上日期與時間為準"></div>
+<script>
+(function () {
+    var intervalMinutes = 60;
+    var trial = false;
+    var board = document.getElementById('board');
+
+    function fit() {
+        var height = document.documentElement.clientHeight;
+        if (height > 0) board.style.maxWidth = Math.min(600, Math.floor(height * 0.75)) + 'px';
+    }
+
+    function refresh(retry) {
+        var candidate = new Image();
+        var settled = false;
+        var timeout = setTimeout(function () { finish(false); }, 15000);
+        function finish(valid) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeout);
+            candidate.onload = candidate.onerror = null;
+            if (valid) {
+                candidate.id = board.id;
+                candidate.alt = board.alt;
+                board.parentNode.replaceChild(candidate, board);
+                board = candidate;
+                fit();
+            } else if (!retry) {
+                setTimeout(function () { refresh(true); }, 4000);
+                return;
+            }
+            if (!trial) setTimeout(function () { refresh(false); }, intervalMinutes * 60000);
+        }
+        candidate.onload = function () {
+            finish((candidate.naturalWidth || candidate.width) === 600 &&
+                   (candidate.naturalHeight || candidate.height) === 800);
+        };
+        candidate.onerror = function () { finish(false); };
+        candidate.src = (trial ? 'b.png' : 'dashboard.png') + '?t=' + new Date().getTime();
+    }
+
+    window.onresize = fit;
+    fit();
+    if (trial) {
+        window.onload = function () { setTimeout(function () { refresh(false); }, 15000); };
+    } else if (location.protocol === 'https:' || location.protocol === 'http:') {
+        refresh(false);
+    }
+}());
+</script>
+</body>
+</html>
