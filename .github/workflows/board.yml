@@ -1,0 +1,47 @@
+name: Taipei board
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: taipei-pages
+jobs:
+  build:
+    if: github.repository == 'amychi0001/taipei-board' && github.ref == 'refs/heads/gh-pages' && vars.BOARD_ENABLED != 'no'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # Pin the reviewed renderer. Publish only the generated public directory.
+          ref: 0a2090f896275a7edf73325086a72cdd192663b9
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Generate Taipei dashboard
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-noto-cjk fonts-liberation2
+          python -m pip install -r requirements.txt
+          python dashboard.py
+          cd public
+          test -s index.html
+          test -s reader.html
+          echo "$(cat dashboard.sha256)  dashboard.png" | sha256sum --check -
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+          retention-days: 1
+  publish:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
