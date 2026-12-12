@@ -5,49 +5,21 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 * * * *'
-permissions:
-  contents: read
-concurrency: taipei-pages
+permissions: {}
+concurrency: taipei-clock
 jobs:
-  build:
-    # Only this deployment is enabled by default. BOARD_ENABLED=no pauses it.
+  request-update:
     if: >-
+      github.repository == 'amychi0001/taipei-board' &&
       github.ref == 'refs/heads/main' &&
-      (vars.BOARD_ENABLED == 'yes' ||
-       (github.repository == 'amychi0001/taipei-board' && vars.BOARD_ENABLED == ''))
+      vars.BOARD_ENABLED != 'no'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-      - name: Generate Taipei dashboard
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y fonts-noto-cjk fonts-liberation2
-          python -m pip install -r requirements.txt
-          python dashboard.py
-          cd public
-          test -s index.html
-          test -s reader.html
-          echo "$(cat dashboard.sha256)  dashboard.png" | sha256sum --check -
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: public
-          retention-days: 1
-  publish:
-    needs: build
+    timeout-minutes: 3
     permissions:
-      pages: write
-      id-token: write
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      actions: write
     steps:
-      - uses: actions/deploy-pages@v4
-        id: deployment
+      - name: Start the renderer on the configured Pages branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/board.yml/dispatches" -f ref=gh-pages
