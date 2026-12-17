@@ -148,6 +148,30 @@ def render(now, forecast, demo, snapshot=False, trial=None):
     return image.point([round(level/17)*17 for level in range(256)])
 
 
+def add_freshness(page, generated):
+    """Show the age of this exact embedded image, without any extra requests."""
+    if 'id="board-age"' in page or '</header>' not in page:
+        raise ValueError("預覽頁缺少標頭或已加入時間提示")
+    stamp = int(generated.timestamp() * 1000)
+    hint = """<div id="board-age" role="status" style="display:none;border-left:3px solid;padding:5px 10px;margin:0 0 12px;font-size:14px"></div>
+<script>
+(function () {
+  var generated = @@STAMP@@;
+  var notice = document.getElementById("board-age");
+  function checkAge() {
+    var age = new Date().getTime() - generated;
+    var text = age < -300000 ? "裝置時間與產圖時間不符，請核對日期。" :
+      age >= 5400000 ? "資料可能過期。這張圖已產生至少 90 分鐘，請核對圖上日期與時間。" : "";
+    notice.textContent = text;
+    notice.style.display = text ? "block" : "none";
+  }
+  checkAge();
+  setInterval(checkAge, 60000);
+}());
+</script>"""
+    return page.replace("</header>", "</header>" + hint.replace("@@STAMP@@", str(stamp)), 1)
+
+
 def generate(demo, snapshot=False):
     now = datetime.now(TW)
     image = render(now, (22,25,18,40,2) if demo else weather(now), demo, snapshot)
@@ -170,6 +194,8 @@ def generate(demo, snapshot=False):
         reader = (ROOT/'reader.html').read_text('utf-8')
         (folder/'reader.html').write_text(reader.replace('"dashboard.png"', embedded),encoding='utf-8')
     label = '靜態測試' if snapshot else '範例天氣' if demo else '台北市天氣'
+    if not demo and not snapshot:
+        html = add_freshness(html, now)
     (folder/'index.html').write_text(html.replace('@@MODE@@',label),encoding='utf-8')
     print(folder/'index.html')
 
