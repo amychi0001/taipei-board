@@ -9,7 +9,7 @@ from dashboard import QUOTES, TW, font
 
 # Leave room for the bezel. Large gaps keep the two regions distinct in monochrome.
 MARGIN = 36
-ROWS = (391, 431, 471, 520, 560, 600)
+ROWS = (385, 475, 515, 555, 595, 635)
 WEEK = "一二三四五六日"
 
 
@@ -160,11 +160,11 @@ def render_board(now, weather, quotes, provider, markets, weather_icon):
             write(270, y, stamp.strftime("%m/%d %H:%M"), 17, "fine", "r", 96, 17)
         write(354 if same_close else 413, y, f"{last:,.2f}", 26, "num", "r", 128)
         write(563, y, f"{rate:+.2f}%" if change else "0.00%", 25, "num", "r", 130)
-    line(495, 136)
-    line(628, 51)
+    line(535, 136)
+    line(655, 51)
     english, chinese = QUOTES[now.toordinal() % len(QUOTES)]
-    write(300, 673, english, 30, "book")
-    write(300, 719, chinese, 24, "serif")
+    write(300, 692, english, 28, "book")
+    write(300, 734, chinese, 23, "serif")
     if provider == "demo":
         write(36, 776, "範例天氣與模擬行情", 18, "body", "l")
     else:
