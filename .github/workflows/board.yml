@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '37 * * * *'
 permissions: {}
 concurrency: taipei-clock
 jobs:
