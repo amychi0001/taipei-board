@@ -4,37 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="refresh" content="0;url=dashboard.png">
 <title>台北看板｜五日預報與六大指數</title>
-<style>
-html,body{height:100%;margin:0;background:white;cursor:none}
-body{display:table;width:100%}
-header{display:none}
-div{display:table-cell;vertical-align:middle;text-align:center}
-img{display:block;width:100%;max-width:600px;margin:0 auto;height:auto}
-a.corner{position:absolute;color:white;text-decoration:none;font-size:14px;padding:20px}
-</style>
+<style>header{display:none}img{display:block;width:100%;max-width:600px;margin:0 auto}</style>
 </head>
 <body>
 <header></header>
-<a id="corner" class="corner" style="top:0;left:0" href="#">.</a>
 <div><img id="board" src="dashboard.png" alt="台北看板，請以圖上日期與時間為準"></div>
-<script>
-(function(){
-var board=document.getElementById('board');
-var corner=document.getElementById('corner');
-if(corner&&corner.focus)corner.focus();
-function fit(){var h=document.documentElement.clientHeight;if(h>0)board.style.maxWidth=Math.min(600,Math.floor(h*0.75))+'px';}
-function refresh(retry){var c=new Image();var done=false;var t=setTimeout(function(){finish(false);},15000);
-function finish(ok){if(done)return;done=true;clearTimeout(t);c.onload=c.onerror=null;
-if(ok){c.id=board.id;c.alt=board.alt;board.parentNode.replaceChild(c,board);board=c;fit();if(corner&&corner.focus)corner.focus();}
-else if(!retry){setTimeout(function(){refresh(true);},4000);return;}
-setTimeout(function(){refresh(false);},3600000);}
-c.onload=function(){finish((c.naturalWidth||c.width)===600&&(c.naturalHeight||c.height)===800);};
-c.onerror=function(){finish(false);};
-c.src='dashboard.png?t='+new Date().getTime();}
-window.onresize=fit;fit();
-if(location.protocol==='https:'||location.protocol==='http:')refresh(false);
-}());
-</script>
+<script>location.replace('dashboard.png?t='+new Date().getTime());</script>
 </body>
 </html>
