@@ -6,65 +6,29 @@
 <meta name="referrer" content="no-referrer">
 <title>台北看板｜五日預報與六大指數</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;color:#202724;background:#eeeee9;font:15px/1.65 system-ui,sans-serif}
-main{width:min(94%,600px,63vh);margin:2vh auto 28px}
-header,nav,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
-h1{font-size:21px;margin:0;letter-spacing:2px}
-header,nav{padding:10px 0}
-button,nav a{color:inherit;font:inherit;font-size:14px;background:none;border:1px solid #868e87;
-  padding:6px 12px;border-radius:5px;cursor:pointer;text-decoration:none}
-button{background:#202724;color:#fff;border-color:#202724}
-button:hover,nav a:hover{box-shadow:0 0 0 2px #a0b4a7}
-img{display:block;width:100%;height:auto;box-shadow:0 5px 24px #171e2220}
-details{border-top:1px solid #abb0aa;padding:12px 0}
-details:last-of-type{border-bottom:1px solid #abb0aa}
-summary{cursor:pointer;font-weight:600}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:clamp(12px,3.4vw,15px);margin-top:8px}
-th,td{padding:6px 0;border-bottom:1px solid #c2c5be;text-align:right}
-th:first-child{text-align:left}
-@media(max-width:510px){
-  .markets,.markets thead,.markets tbody{display:block;width:100%}
-  .markets thead th:nth-child(2){display:none}
-  .markets tr{display:grid;grid-template-columns:1.16fr 1fr .92fr .84fr;align-items:center}
-  .markets th,.markets td{border:0;white-space:nowrap;padding:4px 0}
-  .markets tbody td:nth-child(2){grid-column:1 / -1;grid-row:2;text-align:left;color:#47584e;padding:0 0 6px}
-  .markets tbody td:nth-child(2)::before{content:"台灣時間  "}
-  .markets tr{border-bottom:1px solid #c2c5be}
-}
-p,footer{font-size:13px;color:#434d47}
-footer{margin-top:12px}
-a{color:inherit;text-underline-offset:3px}
-@media(max-width:640px){main{width:94%}header span{font-size:13px}}
-main.zoom{width:600px}
+html,body{height:100%;margin:0;background:white;cursor:none}
+body{display:table;width:100%}
+div{display:table-cell;vertical-align:middle;text-align:center}
+img{display:block;width:100%;max-width:600px;margin:0 auto;height:auto}
 </style>
 </head>
 <body>
-<main>
-<header><h1>台北看板</h1><span>五日預報與六大指數</span></header>
-<img src="dashboard.png" width="600" height="800" alt="台北日期、今日天氣、明日起五日預報、六個股市指數與每日雙語佳句。下方可展開天氣和報價明細。">
-<nav aria-label="預覽工具">
-<button type="button" aria-pressed="false" onclick="var z=this.closest('main').classList.toggle('zoom');this.textContent=z?'符合螢幕':'原始尺寸';this.setAttribute('aria-pressed',String(z))">原始尺寸</button>
-<a href="dashboard.png" download="dashboard.png">下載灰階 PNG</a>
-</nav>
-<details>
-<summary>未來五天的天氣</summary>
-<table>
-<thead><tr><th>日期</th><th>天氣</th><th>最高／最低</th><th>降雨</th></tr></thead>
-<tbody>@@FORECAST@@</tbody>
-</table>
-<p>預報從明天開始。溫度為攝氏，水滴代表當天各小時降雨機率的最高值。</p>
-</details>
-<details>
-<summary>各市場漲跌點數與報價時間</summary>
-<table class="markets">
-<thead><tr><th>指數</th><th>台灣時間</th><th>點位</th><th>漲跌點</th><th>漲跌幅</th></tr></thead>
-<tbody>@@ROWS@@</tbody>
-</table>
-<p>漲跌依前一交易日收盤計算。圖上的收盤日按當地交易所日期，換算台灣時間後，美股可能跨日。南韓採 KOSPI，那斯達克採綜合指數。</p>
-</details>
-<p>個人預覽快照，行情可能延遲。圖右下角為台灣產圖時間。</p>
-<footer><a href="https://open-meteo.com/">Open-Meteo</a><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>@@SOURCE@@</footer>
-</main>
+<div><img id="board" src="dashboard.png" alt="台北看板，請以圖上日期與時間為準"></div>
+<script>
+(function(){
+var board=document.getElementById('board');
+function fit(){var h=document.documentElement.clientHeight;if(h>0)board.style.maxWidth=Math.min(600,Math.floor(h*0.75))+'px';}
+function refresh(retry){var c=new Image();var done=false;var t=setTimeout(function(){finish(false);},15000);
+function finish(ok){if(done)return;done=true;clearTimeout(t);c.onload=c.onerror=null;
+if(ok){c.id=board.id;c.alt=board.alt;board.parentNode.replaceChild(c,board);board=c;fit();}
+else if(!retry){setTimeout(function(){refresh(true);},4000);return;}
+setTimeout(function(){refresh(false);},3600000);}
+c.onload=function(){finish((c.naturalWidth||c.width)===600&&(c.naturalHeight||c.height)===800);};
+c.onerror=function(){finish(false);};
+c.src='dashboard.png?t='+new Date().getTime();}
+window.onresize=fit;fit();
+if(location.protocol==='https:'||location.protocol==='http:')refresh(false);
+}());
+</script>
 </body>
 </html>
