@@ -106,6 +106,7 @@ class NoRedirect(HTTPRedirectHandler):
 def fetch(url):
     allowed = (url == WEATHER or url.startswith("https://stooq.com/q/d/l/?s=%5E")
                or url.startswith("https://api.nasdaq.com/api/quote/")
+               or url.startswith("https://query1.finance.yahoo.com/v8/finance/chart/%5E")
                or url.startswith(FRED_DJIA))
     if not allowed:
         raise ValueError("未設定的資料來源")
@@ -167,6 +168,16 @@ def parse_fred(text, now):
 
 
 def fetch_quote(symbol, now):
+    # Stooq/Nasdaq endpoints stopped responding from the cloud runner
+    # (2026-12-18); Yahoo chart data is the primary source now.
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/%5E{symbol}"
+           "?range=5d&interval=1d")
+    for attempt in range(3):
+        try:
+            return parse_quote(symbol, json.loads(fetch(url)), now)
+        except DATA_ERRORS:
+            if attempt == 2:
+                break
     start = (now.date() - timedelta(days=21)).strftime("%Y%m%d")
     end = now.date().strftime("%Y%m%d")
     if symbol in STOOQ:
