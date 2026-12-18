@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           # Pin the reviewed renderer. Publish only the generated board directory.
-          ref: 9d474a9a5c137bdba6ba1de7132a8a90fb7cb933
+          ref: 5b29da831524910ee72940d032161d527c19db83
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
