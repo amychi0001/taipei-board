@@ -167,6 +167,9 @@ def render_board(now, weather, quotes, provider, markets, weather_icon):
     write(300, 734, chinese, 23, "serif")
     if provider == "demo":
         write(36, 776, "範例天氣與模擬行情", 18, "body", "l")
+    elif " + " in provider:
+        write(36, 760, "Open-Meteo / " + provider, 15, "num", "l", 530, 34)
+        write(36, 782, "行情可能延遲", 17, "body", "l", color=34)
     else:
         write(36, 776, "Open-Meteo  /  " + provider, 17, "num", "l", 234, 34)
         write(341, 776, "行情可能延遲", 17, "body", color=34)

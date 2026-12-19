@@ -174,7 +174,7 @@ def fetch_quote(symbol, now):
            "?range=5d&interval=1d")
     for attempt in range(3):
         try:
-            return parse_quote(symbol, json.loads(fetch(url)), now)
+            return parse_quote(symbol, json.loads(fetch(url)), now), "Yahoo"
         except DATA_ERRORS:
             if attempt == 2:
                 break
@@ -182,14 +182,14 @@ def fetch_quote(symbol, now):
     end = now.date().strftime("%Y%m%d")
     if symbol in STOOQ:
         url = f"https://stooq.com/q/d/l/?s={STOOQ[symbol]}&d1={start}&d2={end}&i=d"
-        return parse_stooq(fetch(url), now, symbol)
+        return parse_stooq(fetch(url), now, symbol), "Stooq"
     if symbol in NASDAQ:
         url = (f"https://api.nasdaq.com/api/quote/{NASDAQ[symbol]}/historical"
                f"?assetclass=index&fromdate={(now.date()-timedelta(days=21)).isoformat()}&limit=30")
-        return parse_nasdaq(json.loads(fetch(url)), now)
+        return parse_nasdaq(json.loads(fetch(url)), now), "Nasdaq"
     if symbol == "DJI":
         url = FRED_DJIA + f"&cosd={(now.date()-timedelta(days=30)).isoformat()}"
-        return parse_fred(fetch(url), now)
+        return parse_fred(fetch(url), now), "FRED"
     raise ValueError("未設定的指數")
 
 
@@ -203,28 +203,32 @@ def parse_feed(symbol, rows, now):
     return quote_values(now, stamp, row["price"], row["previousClose"])
 
 
-def load_data(now, fixture=None):
+def load_data(now, fixture=None, *, with_sources=False):
     if fixture is not None:
         def read(key):
             return json.loads((fixture / (key + ".json")).read_text(encoding="utf-8"))
         weather = parse_weather(read("taipei"), now)
         def get_quote(symbol):
-            return parse_quote(symbol, read(symbol), now)
+            return parse_quote(symbol, read(symbol), now), "Yahoo"
     else:
         weather = parse_weather(download(WEATHER), now)
         def get_quote(symbol):
             return fetch_quote(symbol, now)
 
     quotes = []
+    sources = set()
     for symbol, title in MARKETS:
         try:
-            q = get_quote(symbol)
+            q, source = get_quote(symbol)
+            sources.add(source)
         except DATA_ERRORS as exc:
             print(title, "暫無報價", type(exc).__name__)
             q = None
         quotes.append(q)
     if not any(quotes):
         raise ValueError("六個市場均無有效行情，保留上次預覽")
+    if with_sources:
+        return weather, quotes, sources
     return weather, quotes
 
 
@@ -300,9 +304,7 @@ def save(board, provider, quotes, target, days, now):
             values = ("—", "暫無行情", "—", "—")
         cells = "".join("<td>" + html.escape(v) + "</td>" for v in values)
         rows.append(f'<tr><th scope="row">{label}</th>{cells}</tr>')
-    attribution = {"demo": "範例天氣與模擬行情",
-                   "Yahoo Finance": '<a href="https://tw.finance.yahoo.com/world-indices">Yahoo Finance</a>',
-                   "Stooq": 'Stooq、Nasdaq、FRED（收盤資料）'}[provider]
+    attribution = html.escape(provider) if provider != "demo" else "範例天氣與模擬行情"
     preview = preview.replace('src="dashboard.png"', "src=" + embedded)
     preview = preview.replace('href="dashboard.png"', "href=" + embedded)
     preview = preview.replace("@@ROWS@@", "".join(rows))
@@ -340,8 +342,8 @@ def generate(now, fixture=None, sample=False):
         provider = "demo"
         weather, quotes = demo(now)
     else:
-        provider = "Yahoo Finance" if fixture is not None else "Stooq"
-        weather, quotes = load_data(now, fixture)
+        weather, quotes, sources = load_data(now, fixture, with_sources=True)
+        provider = "Yahoo Finance" if sources == {"Yahoo"} else " + ".join(sorted(sources))
     board = render(now, weather, quotes, provider)
     save(board, provider, quotes, SAMPLE if sample else LOCAL, weather[2], now)
 
