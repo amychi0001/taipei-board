@@ -9,7 +9,7 @@ from dashboard import QUOTES, TW, font
 
 # Leave room for the bezel. Large gaps keep the two regions distinct in monochrome.
 MARGIN = 36
-ROWS = (385, 475, 515, 555, 595, 635)
+ROWS = (391, 431, 471, 520, 560, 600)
 WEEK = "一二三四五六日"
 
 
@@ -145,8 +145,8 @@ def render_board(now, weather, quotes, provider, markets, weather_icon):
     heading = quotes[0][0].strftime("%m/%d") + "  收盤" if same_close else "指數"
     write(37, 348, heading, 20, "label", "l", color=17)
     if not same_close:
-        write(270, 348, "台灣時間", 18, "body", "r", color=34)
-    write(413 if not same_close else 354, 348, "點位", 19, "label", "r", color=34)
+        write(435, 348, "台灣時間", 18, "body", "r", color=34)
+    write(282, 348, "點位", 19, "label", "r", color=34)
     write(563, 348, "漲跌幅", 19, "label", "r", color=34)
     line(367, 51)
     for y, (_, name), q in zip(ROWS, markets, quotes):
@@ -157,14 +157,14 @@ def render_board(now, weather, quotes, provider, markets, weather_icon):
         stamp, last, change, rate, _ = q
         if not same_close:
             stamp = stamp.astimezone(TW)
-            write(270, y, stamp.strftime("%m/%d %H:%M"), 17, "fine", "r", 96, 17)
-        write(354 if same_close else 413, y, f"{last:,.2f}", 26, "num", "r", 128)
+            write(435, y, stamp.strftime("%m/%d %H:%M"), 17, "fine", "r", 95, 17)
+        write(282, y, f"{last:,.2f}", 26, "num", "r", 115)
         write(563, y, f"{rate:+.2f}%" if change else "0.00%", 25, "num", "r", 130)
-    line(535, 136)
-    line(655, 51)
+    line(495, 136)
+    line(628, 51)
     english, chinese = QUOTES[now.toordinal() % len(QUOTES)]
-    write(300, 692, english, 28, "book")
-    write(300, 734, chinese, 23, "serif")
+    write(300, 676, english, 30, "book")
+    write(300, 718, chinese, 24, "serif")
     if provider == "demo":
         write(36, 776, "範例天氣與模擬行情", 18, "body", "l")
     elif " + " in provider:
