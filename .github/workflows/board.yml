@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: '37 * * * *'
+    - cron: '7,27,47 * * * *'
 permissions: {}
 concurrency: taipei-clock
 jobs:
@@ -17,9 +17,20 @@ jobs:
     timeout-minutes: 3
     permissions:
       actions: write
+      contents: read
     steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - name: Start the renderer on the configured Pages branch
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ "${{ github.event_name }}" = schedule ]; then
+            decision=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/board.yml/runs" -f branch=gh-pages -f per_page=20 | python schedule_guard.py)
+            if [ "$decision" != yes ]; then
+              echo "Pages already updated this hour or an update is running."
+              exit 0
+            fi
+          fi
           gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/board.yml/dispatches" -f ref=gh-pages
